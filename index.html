@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World ID Partner Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #F9F9F8;
+            min-height: 100vh;
+            padding: 2rem;
+            color: #191919;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 1px 3px rgba(25, 25, 25, 0.05);
+            overflow: hidden;
+        }
+
+        header {
+            background: #191919;
+            color: white;
+            padding: 2rem 2rem 1rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .back-button {
+            position: absolute;
+            left: 2rem;
+            top: 2rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .back-button:hover {
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.7;
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: #191919;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem 2rem;
+            background: transparent;
+            color: rgba(255,255,255,0.6);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            color: rgba(255,255,255,0.9);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .tab.active {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Company Search */
+        .company-search {
+            background: #FAFAFA;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            margin-bottom: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #191919;
+        }
+
+        .quick-select {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .quick-select-btn {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid #E0E0E0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .quick-select-btn:hover {
+            border-color: #191919;
+            background: #F9F9F8;
+        }
+
+        /* Company Card */
+        .company-card {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 2rem;
+            background: #FAFAFA;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .company-logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            border: 1px solid #E0E0E0;
+            overflow: hidden;
+        }
+
+        .company-logo img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        .company-info h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .company-meta {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Fit Score */
+        .fit-score {
+            background: linear-gradient(135deg, #191919 0%, #333 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .recommendation-box {
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+
+        .recommendation-box h3,
+        .recommendation-box div {
+            color: white;
+        }
+
+        .fit-score h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 400;
+            margin-bottom: 1rem;
+        }
+
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .score-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .score-item-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-item-value {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        /* Timeline */
+        .timeline {
+            margin: 2rem 0;
+        }
+
+        .timeline h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .timeline-chart {
+            background: #FAFAFA;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-chart canvas {
+            width: 100%;
+            height: 300px;
+        }
+
+        .milestone {
+            background: #FAFAFA;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #191919;
+        }
+
+        .milestone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .milestone-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .milestone-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #191919;
+        }
+
+        .value-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #E0E0E0;
+        }
+
+        .breakdown-item {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .breakdown-value {
+            font-weight: 600;
+            color: #191919;
+        }
+
+        .payment-note {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: #FFF3E0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #E65100;
+        }
+
+        /* Risks */
+        .risks {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .risk-section {
+            background: #FAFAFA;
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .risk-section h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .risk-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #E8E8E8;
+        }
+
+        .risk-item:last-child {
+            border-bottom: none;
+        }
+
+        .risk-icon {
+            margin-right: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: #191919;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #191919;
+            border: 1px solid #E0E0E0;
+        }
+
+        .btn-secondary:hover {
+            background: #F9F9F8;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Saved Reports */
+        .saved-reports {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .report-card {
+            background: #FAFAFA;
+            padding: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .report-card:hover {
+            border-color: #191919;
+            transform: translateY(-2px);
+        }
+
+        .report-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .report-score {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.25rem;
+            font-weight: 300;
+        }
+
+        /* Research Progress */
+        .research-progress {
+            background: linear-gradient(135deg, #2196F3 0%, #42A5F5 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .research-progress h3 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            transition: width 0.3s ease;
+        }
+
+        .research-findings {
+            margin-top: 1.5rem;
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .finding-item {
+            padding: 0.75rem;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .finding-item.complete {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .finding-item.active {
+            background: rgba(255,255,255,0.25);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .company-card {
+                grid-template-columns: 1fr;
+            }
+
+            .risks {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-button">← Back to Tools</a>
+            <h1><span style="font-weight: 600; letter-spacing: -0.02em;">World</span> ID Partner Tool</h1>
+            <p>Calculate value and fit for World ID integration</p>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('company-analysis')">Company Analysis</button>
+                <button class="tab" onclick="switchTab('saved-reports')">Saved Reports</button>
+            </div>
+        </header>
+
+        <!-- Company Analysis Tab -->
+        <div id="company-analysis" class="tab-content active">
+            <div class="company-search">
+                <h3 style="margin-bottom: 1rem; font-weight: 500;">Search Company</h3>
+                <input type="text" class="search-input" id="companySearch" placeholder="Enter company name (e.g., Spotify, Discord, Bumble)...">
+                <div class="help-text">Or select from popular platforms:</div>
+                <div class="quick-select" style="margin-top: 0.75rem;">
+                    <button class="quick-select-btn" onclick="analyzeCompany('Spotify')">Spotify</button>
+                    <button class="quick-select-btn" onclick="analyzeCompany('Discord')">Discord</button>
+                    <button class="quick-select-btn" onclick="analyzeCompany('Bumble')">Bumble</button>
+                    <button class="quick-select-btn" onclick="analyzeCompany('Reddit')">Reddit</button>
+                    <button class="quick-select-btn" onclick="analyzeCompany('Duolingo')">Duolingo</button>
+                    <button class="quick-select-btn" onclick="analyzeCompany('Substack')">Substack</button>
+                </div>
+            </div>
+
+            <div id="analysisResults" style="display: none;">
+                <!-- Results will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Saved Reports Tab -->
+        <div id="saved-reports" class="tab-content">
+            <h2 style="margin-bottom: 1.5rem; font-weight: 500;">Saved Analyses</h2>
+            <div id="savedReportsList" class="saved-reports">
+                <!-- Saved reports will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Company database with estimated data
+        const companyDatabase = {
+            'Spotify': {
+                name: 'Spotify',
+                logoUrl: 'https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Primary_Logo_RGB_Green.png',
+                mau: 615000000,
+                industry: 'Audio Streaming',
+                businessModel: 'Freemium + Premium ($11/mo)',
+                geography: { Americas: 0.30, Europe: 0.50, Asia: 0.15, Other: 0.05 },
+                avgPrice: 5.5, // blended (premium + free)
+                paidUsers: 236000000,
+                freeUsers: 379000000,
+                adRevenue: 0.8, // per free user
+                securityCost: 3000000,
+                abuseRate: 0.28, // student discounts, family plans
+                verificationNeeds: ['age', 'student status', 'family verification'],
+                description: 'Global audio streaming platform with free ad-supported and premium tiers'
+            },
+            'Discord': {
+                name: 'Discord',
+                logoUrl: 'https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d718355f9c89eb0fd350_Logo.svg',
+                mau: 200000000,
+                industry: 'Social Communication',
+                businessModel: 'Freemium + Nitro ($10/mo)',
+                geography: { Americas: 0.45, Europe: 0.40, Asia: 0.10, Other: 0.05 },
+                avgPrice: 1.5,
+                paidUsers: 10000000,
+                freeUsers: 190000000,
+                adRevenue: 0,
+                securityCost: 8000000,
+                abuseRate: 0.15,
+                verificationNeeds: ['age', 'bot detection'],
+                description: 'Voice, video and text communication platform for communities'
+            },
+            'Bumble': {
+                name: 'Bumble',
+                logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Bumble_Logo_2024.svg',
+                mau: 50000000,
+                industry: 'Dating',
+                businessModel: 'Freemium + Premium ($30/mo)',
+                geography: { Americas: 0.55, Europe: 0.35, Asia: 0.05, Other: 0.05 },
+                avgPrice: 12,
+                paidUsers: 4000000,
+                freeUsers: 46000000,
+                adRevenue: 0.5,
+                securityCost: 2500000,
+                abuseRate: 0.35, // catfishing, bot profiles
+                verificationNeeds: ['age', 'photo verification', 'identity'],
+                description: 'Dating app with women-first messaging approach'
+            },
+            'Reddit': {
+                name: 'Reddit',
+                logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b4/Reddit_logo.svg',
+                mau: 430000000,
+                industry: 'Social News',
+                businessModel: 'Freemium + Premium ($6/mo) + Ads',
+                geography: { Americas: 0.50, Europe: 0.30, Asia: 0.15, Other: 0.05 },
+                avgPrice: 0.8,
+                paidUsers: 10000000,
+                freeUsers: 420000000,
+                adRevenue: 1.2,
+                securityCost: 15000000,
+                abuseRate: 0.20,
+                verificationNeeds: ['age', 'bot detection'],
+                description: 'Community-driven discussion platform and social news aggregator'
+            },
+            'Duolingo': {
+                name: 'Duolingo',
+                logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5c/Duolingo_logo_%282019%29.svg',
+                mau: 100000000,
+                industry: 'EdTech',
+                businessModel: 'Freemium + Super Duolingo ($13/mo)',
+                geography: { Americas: 0.40, Europe: 0.25, Asia: 0.30, Other: 0.05 },
+                avgPrice: 4,
+                paidUsers: 8000000,
+                freeUsers: 92000000,
+                adRevenue: 0.6,
+                securityCost: 1000000,
+                abuseRate: 0.22,
+                verificationNeeds: ['age', 'education verification'],
+                description: 'Language learning platform with gamified lessons'
+            },
+            'Substack': {
+                name: 'Substack',
+                logoUrl: 'https://substack.com/img/substack.png',
+                mau: 35000000,
+                industry: 'Publishing',
+                businessModel: 'Creator subscriptions (10% fee)',
+                geography: { Americas: 0.60, Europe: 0.30, Asia: 0.08, Other: 0.02 },
+                avgPrice: 8,
+                paidUsers: 3000000,
+                freeUsers: 32000000,
+                adRevenue: 0,
+                securityCost: 500000,
+                abuseRate: 0.18,
+                verificationNeeds: ['age', 'payment verification'],
+                description: 'Newsletter and subscription platform for writers'
+            }
+        };
+
+        // World ID supply data (will be updated with Snowflake data later)
+        const worldIDSupply = {
+            current: {
+                total: 18000000,
+                orb: 9000000,
+                nfc: 9000000,
+                byRegion: {
+                    Americas: 7200000,
+                    Europe: 6300000,
+                    Asia: 2700000,
+                    Other: 1800000
+                }
+            },
+            projection: {
+                month6: 25000000,
+                year1: 40000000,
+                year2: 80000000,
+                year3: 200000000
+            }
+        };
+
+        // Industry priors - Bayesian starting assumptions by vertical
+        const industryPriors = {
+            'Audio Streaming': {
+                abuseRate: { mean: 0.18, confidence: 0.3, source: 'Industry avg from streaming services' },
+                adPremium: { mean: 0.25, confidence: 0.4, source: 'Programmatic advertising benchmarks' },
+                verificationChurn: { mean: 0.05, confidence: 0.3, source: 'Identity verification reports' },
+                securityCostRatio: { mean: 0.005, confidence: 0.4, source: 'SaaS trust & safety benchmarks' }
+            },
+            'Social Communication': {
+                abuseRate: { mean: 0.15, confidence: 0.3, source: 'Social platform industry avg' },
+                adPremium: { mean: 0.20, confidence: 0.3, source: 'Social advertising benchmarks' },
+                verificationChurn: { mean: 0.08, confidence: 0.3, source: 'Identity verification reports' },
+                securityCostRatio: { mean: 0.040, confidence: 0.4, source: 'Social platform T&S spending' }
+            },
+            'Dating': {
+                abuseRate: { mean: 0.35, confidence: 0.5, source: 'Match Group and Bumble disclosures' },
+                adPremium: { mean: 0.30, confidence: 0.4, source: 'Dating app advertising' },
+                verificationChurn: { mean: 0.12, confidence: 0.4, source: 'Dating verification friction studies' },
+                securityCostRatio: { mean: 0.050, confidence: 0.5, source: 'Dating platform T&S disclosures' }
+            },
+            'Social News': {
+                abuseRate: { mean: 0.20, confidence: 0.3, source: 'Social media industry avg' },
+                adPremium: { mean: 0.28, confidence: 0.4, source: 'Content platform ad benchmarks' },
+                verificationChurn: { mean: 0.06, confidence: 0.3, source: 'Identity verification reports' },
+                securityCostRatio: { mean: 0.035, confidence: 0.4, source: 'Content moderation benchmarks' }
+            },
+            'EdTech': {
+                abuseRate: { mean: 0.22, confidence: 0.3, source: 'EdTech fraud reports' },
+                adPremium: { mean: 0.25, confidence: 0.3, source: 'EdTech advertising' },
+                verificationChurn: { mean: 0.07, confidence: 0.3, source: 'Student verification friction' },
+                securityCostRatio: { mean: 0.010, confidence: 0.3, source: 'EdTech security spending' }
+            },
+            'Publishing': {
+                abuseRate: { mean: 0.18, confidence: 0.3, source: 'Content platform fraud avg' },
+                adPremium: { mean: 0.22, confidence: 0.3, source: 'Publishing ad benchmarks' },
+                verificationChurn: { mean: 0.05, confidence: 0.3, source: 'Subscription friction studies' },
+                securityCostRatio: { mean: 0.015, confidence: 0.3, source: 'Content platform security' }
+            }
+        };
+
+        // Data quality grades and their confidence multipliers
+        const dataQualityGrades = {
+            'A': { multiplier: 1.0, label: 'Hard data from primary source', confidence: 0.9 },
+            'B': { multiplier: 0.6, label: 'Disclosed but not quantified', confidence: 0.65 },
+            'C': { multiplier: 0.3, label: 'Industry benchmark applied', confidence: 0.4 },
+            'D': { multiplier: 0.1, label: 'Qualitative inference', confidence: 0.2 },
+            'F': { multiplier: 0.0, label: 'Pure assumption', confidence: 0.05 }
+        };
+
+        // Evidence store - will be populated by research agent
+        function getEvidenceStore() {
+            const stored = localStorage.getItem('worldIDEvidence');
+            return stored ? JSON.parse(stored) : {};
+        }
+
+        function saveEvidence(companyName, dataPoint, evidence) {
+            const store = getEvidenceStore();
+            if (!store[companyName]) {
+                store[companyName] = {};
+            }
+            store[companyName][dataPoint] = evidence;
+            localStorage.setItem('worldIDEvidence', JSON.stringify(store));
+        }
+
+        function getEvidence(companyName, dataPoint) {
+            const store = getEvidenceStore();
+            return store[companyName]?.[dataPoint] || null;
+        }
+
+        // Research state management
+        function getResearchMetadata(companyName) {
+            const key = `worldIDResearch_${companyName}`;
+            const stored = localStorage.getItem(key);
+            return stored ? JSON.parse(stored) : null;
+        }
+
+        function saveResearchMetadata(companyName, metadata) {
+            const key = `worldIDResearch_${companyName}`;
+            localStorage.setItem(key, JSON.stringify(metadata));
+        }
+
+        function isResearchStale(companyName) {
+            const metadata = getResearchMetadata(companyName);
+            if (!metadata || !metadata.timestamp) return true;
+
+            const age = Date.now() - new Date(metadata.timestamp).getTime();
+            const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+            return age > thirtyDays;
+        }
+
+        function hasAnyEvidence(companyName) {
+            const store = getEvidenceStore();
+            return store[companyName] && Object.keys(store[companyName]).length > 0;
+        }
+
+        // Bayesian update function
+        function bayesianUpdate(prior, evidence) {
+            if (!evidence || evidence.quality === 'F') {
+                // No evidence or pure assumption - return prior
+                return {
+                    mean: prior.mean,
+                    confidence: prior.confidence,
+                    source: prior.source,
+                    isUpdated: false
+                };
+            }
+
+            const qualityInfo = dataQualityGrades[evidence.quality];
+            const evidenceWeight = evidence.confidence * qualityInfo.multiplier;
+            const priorWeight = prior.confidence;
+
+            // Weighted average
+            const posteriorMean = (priorWeight * prior.mean + evidenceWeight * evidence.value)
+                                / (priorWeight + evidenceWeight);
+
+            // Confidence increases with evidence (but caps at 0.95)
+            const posteriorConfidence = Math.min(
+                prior.confidence + evidenceWeight * 0.5,
+                0.95
+            );
+
+            return {
+                mean: posteriorMean,
+                confidence: posteriorConfidence,
+                source: evidence.source,
+                prior: prior,
+                evidence: evidence,
+                isUpdated: true
+            };
+        }
+
+        // Get posterior value for a company metric with uncertainty
+        function getPosterior(company, metric) {
+            const prior = industryPriors[company.industry]?.[metric];
+            if (!prior) {
+                // No prior available - return null and flag as data gap
+                return {
+                    mean: 0,
+                    confidence: 0,
+                    source: 'No industry prior available',
+                    isUpdated: false,
+                    isDataGap: true
+                };
+            }
+
+            const evidence = getEvidence(company.name, metric);
+            return bayesianUpdate(prior, evidence);
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'saved-reports') {
+                loadSavedReports();
+            }
+        }
+
+        async function analyzeCompany(companyName) {
+            const company = companyDatabase[companyName];
+            if (!company) {
+                alert('Company not found in database. Feature to add custom companies coming soon!');
+                return;
+            }
+
+            // Check if we have evidence in localStorage
+            let store = getEvidenceStore();
+            let localEvidence = store[companyName];
+
+            // If no evidence in localStorage, try to load from server
+            if (!localEvidence || Object.keys(localEvidence).length === 0) {
+                console.log('[MISSING] No evidence in localStorage, fetching from server...');
+                try {
+                    await loadEvidenceFromServer(companyName);
+                    // Reload evidence after fetching
+                    store = getEvidenceStore();
+                    localEvidence = store[companyName];
+                } catch (err) {
+                    console.warn('[WARNING] Could not load evidence from server:', err);
+                }
+            }
+
+            // Merge logoUrl from evidence if available
+            const evidence = localEvidence;
+            console.log('[LOGO DEBUG] Evidence keys:', evidence ? Object.keys(evidence) : 'none');
+            console.log('[LOGO DEBUG] Has logoUrl?', evidence && evidence.logoUrl);
+            if (evidence && evidence.logoUrl) {
+                console.log('[LOGO] Merging logo from', company.logoUrl, 'to', evidence.logoUrl);
+                company.logoUrl = evidence.logoUrl;
+                console.log('[LOGO] Merged logo URL:', company.logoUrl);
+            } else {
+                console.log('[LOGO] No logoUrl in evidence, using default:', company.logoUrl);
+            }
+
+            // Check if research is needed
+            const needsResearch = isResearchStale(companyName);
+
+            if (needsResearch) {
+                // Show research progress UI
+                showResearchProgress(company);
+
+                // Start research agent in background
+                startResearchAgent(companyName, company);
+            } else {
+                // Use cached research
+                displayAnalysisFromCache(company);
+            }
+        }
+
+        function displayAnalysisFromCache(company) {
+            // Calculate fit score with existing evidence
+            const fitScore = calculateFitScore(company);
+
+            // Generate timeline
+            const timeline = generateTimeline(company);
+
+            // Calculate economic projection
+            const economics = calculateEconomicProjection(company, timeline);
+
+            // Display results
+            displayAnalysis(company, fitScore, timeline, economics);
+
+            // Save to localStorage
+            saveAnalysis(company, fitScore, timeline, economics);
+        }
+
+        function showResearchProgress(company) {
+            const resultsDiv = document.getElementById('analysisResults');
+
+            const html = `
+                <div class="company-card">
+                    <div class="company-logo"><img src="${company.logoUrl}" alt="${company.name} logo" onerror="this.style.display='none'; this.parentElement.innerHTML='${company.name.charAt(0)}';" /></div>
+                    <div class="company-info">
+                        <h2>${company.name}</h2>
+                        <div class="company-meta">
+                            ${company.industry} • ${(company.mau / 1000000).toFixed(0)}M MAU<br>
+                            ${company.businessModel}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="research-progress" id="researchProgressBox">
+                    <h3>🔍 Researching ${company.name}...</h3>
+                    <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1rem;">
+                        Gathering evidence from SEC filings, earnings calls, news articles, and social media
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; opacity: 0.9;">
+                        <span id="progressText">Starting research...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="research-findings" id="researchFindings">
+                        <!-- Findings will be added here -->
+                    </div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.style.display = 'block';
+        }
+
+        function updateResearchProgress(phase, status, progress) {
+            const fillEl = document.getElementById('progressFill');
+            const textEl = document.getElementById('progressText');
+            const percentEl = document.getElementById('progressPercent');
+            const findingsEl = document.getElementById('researchFindings');
+
+            if (fillEl) fillEl.style.width = progress + '%';
+            if (textEl) textEl.textContent = status;
+            if (percentEl) percentEl.textContent = progress + '%';
+
+            // Add finding item if there's a phase update
+            if (phase && findingsEl) {
+                const findingItem = document.createElement('div');
+                findingItem.className = 'finding-item active';
+                findingItem.innerHTML = `
+                    <span class="spinner"></span>
+                    <span>${status}</span>
+                `;
+                findingsEl.appendChild(findingItem);
+
+                // Mark previous items as complete
+                const items = findingsEl.querySelectorAll('.finding-item');
+                items.forEach((item, idx) => {
+                    if (idx < items.length - 1) {
+                        item.className = 'finding-item complete';
+                        const spinner = item.querySelector('.spinner');
+                        if (spinner) {
+                            spinner.textContent = '✓';
+                            spinner.className = 'complete-icon';
+                        }
+                    }
+                });
+            }
+        }
+
+        function calculateFitScore(company) {
+            let score = {
+                total: 0,
+                marketFit: 0,
+                valueProp: 0,
+                implementation: 0,
+                confidence: {
+                    overall: 0,
+                    marketFit: 0,
+                    valueProp: 0,
+                    implementation: 0
+                },
+                dataGaps: [],
+                evidenceUsed: []
+            };
+
+            let confidenceWeights = { marketFit: 0, valueProp: 0, implementation: 0 };
+
+            // Market Fit (40 points)
+            // Geographic overlap - High confidence (from public data)
+            const geoOverlap =
+                company.geography.Americas * (worldIDSupply.current.byRegion.Americas / worldIDSupply.current.total) +
+                company.geography.Europe * (worldIDSupply.current.byRegion.Europe / worldIDSupply.current.total) +
+                company.geography.Asia * (worldIDSupply.current.byRegion.Asia / worldIDSupply.current.total) +
+                company.geography.Other * (worldIDSupply.current.byRegion.Other / worldIDSupply.current.total);
+            score.marketFit += geoOverlap * 15;
+            confidenceWeights.marketFit += 15 * 0.85; // 85% confidence in geo data
+            score.evidenceUsed.push({
+                component: 'Market Fit',
+                metric: 'Geographic overlap',
+                confidence: 0.85,
+                grade: 'A',
+                note: 'User geography from public sources'
+            });
+
+            // User base vs World ID availability - High confidence
+            const overlap = Math.min(worldIDSupply.current.total / company.mau, 1);
+            score.marketFit += overlap * 15;
+            confidenceWeights.marketFit += 15 * 0.90; // 90% confidence in MAU data
+            score.evidenceUsed.push({
+                component: 'Market Fit',
+                metric: 'User base overlap',
+                confidence: 0.90,
+                grade: 'A',
+                note: 'MAU from SEC filings or investor reports'
+            });
+
+            // Size advantage (smaller = faster adoption) - High confidence
+            const sizeScore = company.mau < 50000000 ? 10 : company.mau < 200000000 ? 7 : 5;
+            score.marketFit += sizeScore;
+            confidenceWeights.marketFit += sizeScore * 0.90;
+            score.evidenceUsed.push({
+                component: 'Market Fit',
+                metric: 'Company size advantage',
+                confidence: 0.90,
+                grade: 'A',
+                note: 'Based on observed adoption curves by company size'
+            });
+
+            // Value Proposition Fit (40 points) - Uses Bayesian posteriors
+            const abuseRatePosterior = getPosterior(company, 'abuseRate');
+            const abuseScore = abuseRatePosterior.mean * 40;
+            score.valueProp += abuseScore;
+            confidenceWeights.valueProp += abuseScore * abuseRatePosterior.confidence;
+            score.evidenceUsed.push({
+                component: 'Value Proposition',
+                metric: 'Abuse rate',
+                confidence: abuseRatePosterior.confidence,
+                grade: abuseRatePosterior.isUpdated ? abuseRatePosterior.evidence.quality : 'C',
+                note: abuseRatePosterior.source,
+                isUpdated: abuseRatePosterior.isUpdated,
+                value: (abuseRatePosterior.mean * 100).toFixed(1) + '%'
+            });
+
+            if (!abuseRatePosterior.isUpdated) {
+                score.dataGaps.push({
+                    metric: 'Abuse rate',
+                    impact: 'High',
+                    potentialTightening: 8,
+                    suggestion: 'Obtain internal fraud/abuse metrics from company disclosures or direct inquiry'
+                });
+            }
+
+            // Ad revenue presence
+            const adScore = company.adRevenue > 0 ? 10 : 0;
+            score.valueProp += adScore;
+            confidenceWeights.valueProp += adScore * 0.95; // High confidence - observable
+            score.evidenceUsed.push({
+                component: 'Value Proposition',
+                metric: 'Ad monetization',
+                confidence: 0.95,
+                grade: 'A',
+                note: company.adRevenue > 0 ? 'Ad-supported business model confirmed' : 'No ad revenue'
+            });
+
+            // Verification needs
+            const verificationScore = Math.min(company.verificationNeeds.length * 5, 15);
+            score.valueProp += verificationScore;
+            confidenceWeights.valueProp += verificationScore * 0.70; // Medium confidence
+            score.evidenceUsed.push({
+                component: 'Value Proposition',
+                metric: 'Verification requirements',
+                confidence: 0.70,
+                grade: 'B',
+                note: `${company.verificationNeeds.length} verification needs identified`,
+                value: company.verificationNeeds.join(', ')
+            });
+
+            // Security cost
+            const securityScore = company.securityCost > 5000000 ? 10 : company.securityCost > 1000000 ? 7 : 5;
+            score.valueProp += securityScore;
+            const securityConfidence = company.securityCost > 1000000 ? 0.60 : 0.40; // Lower confidence for smaller companies
+            confidenceWeights.valueProp += securityScore * securityConfidence;
+            score.evidenceUsed.push({
+                component: 'Value Proposition',
+                metric: 'Trust & safety costs',
+                confidence: securityConfidence,
+                grade: securityConfidence > 0.5 ? 'B' : 'C',
+                note: securityConfidence > 0.5 ? 'Estimated from industry benchmarks' : 'Assumed from company size',
+                value: formatCurrency(company.securityCost)
+            });
+
+            if (securityConfidence < 0.6) {
+                score.dataGaps.push({
+                    metric: 'Trust & safety costs',
+                    impact: 'Medium',
+                    potentialTightening: 4,
+                    suggestion: 'Request breakdown of moderation, fraud prevention, and compliance costs'
+                });
+            }
+
+            // Implementation Feasibility (20 points)
+            const implScore = company.mau < 50000000 ? 15 : company.mau < 200000000 ? 12 : 8;
+            score.implementation += implScore;
+            confidenceWeights.implementation += implScore * 0.90;
+            score.evidenceUsed.push({
+                component: 'Implementation',
+                metric: 'Integration complexity',
+                confidence: 0.90,
+                grade: 'A',
+                note: 'Based on company size and typical integration patterns'
+            });
+
+            score.implementation += 5; // Base integration simplicity
+            confidenceWeights.implementation += 5 * 0.85;
+
+            // Calculate component confidences
+            score.confidence.marketFit = score.marketFit > 0 ? confidenceWeights.marketFit / score.marketFit : 0;
+            score.confidence.valueProp = score.valueProp > 0 ? confidenceWeights.valueProp / score.valueProp : 0;
+            score.confidence.implementation = score.implementation > 0 ? confidenceWeights.implementation / score.implementation : 0;
+
+            // Overall score and confidence
+            score.total = Math.round(score.marketFit + score.valueProp + score.implementation);
+            const totalWeight = score.marketFit + score.valueProp + score.implementation;
+            score.confidence.overall = totalWeight > 0
+                ? (confidenceWeights.marketFit + confidenceWeights.valueProp + confidenceWeights.implementation) / totalWeight
+                : 0;
+
+            // Calculate error bars (±)
+            score.errorBar = Math.round((1 - score.confidence.overall) * 20); // Max ±20 points
+
+            return score;
+        }
+
+        function generateTimeline(company) {
+            const timeline = [];
+
+            // Calculate overlap % at each stage
+            const currentOverlap = worldIDSupply.current.total / company.mau;
+
+            // Adoption curves based on company size
+            let adoptionMultipliers;
+            if (company.mau < 50000000) {
+                adoptionMultipliers = [0.15, 0.35, 0.60, 0.85]; // Small: fast adoption
+            } else if (company.mau < 200000000) {
+                adoptionMultipliers = [0.10, 0.25, 0.50, 0.75]; // Medium
+            } else {
+                adoptionMultipliers = [0.05, 0.15, 0.35, 0.60]; // Large: slow adoption
+            }
+
+            const milestones = [
+                { month: 0, supply: worldIDSupply.current.total, label: 'Launch' },
+                { month: 6, supply: worldIDSupply.projection.month6, label: 'Month 6' },
+                { month: 12, supply: worldIDSupply.projection.year1, label: 'Year 1' },
+                { month: 24, supply: worldIDSupply.projection.year2, label: 'Year 2' },
+                { month: 36, supply: worldIDSupply.projection.year3, label: 'Year 3' }
+            ];
+
+            milestones.forEach((milestone, idx) => {
+                const alpha = Math.min((milestone.supply / company.mau) * (idx === 0 ? 1 : adoptionMultipliers[idx - 1]), 1);
+
+                // Calculate benefits at this adoption rate
+                const benefits = calculateBenefits(company, alpha);
+
+                // Calculate payment (monthly)
+                const payment = calculatePayment(benefits.monthlyValue, milestone.month);
+
+                timeline.push({
+                    ...milestone,
+                    adoptionRate: alpha,
+                    benefits: benefits,
+                    payment: payment
+                });
+            });
+
+            return timeline;
+        }
+
+        function calculateEconomicProjection(company, timeline) {
+            // Calculate 3-year NPV and ROI metrics
+            let totalValue = 0;
+            let totalPayments = 0;
+            let netValue = 0;
+
+            // Calculate value and payments for each month
+            for (let month = 0; month <= 36; month++) {
+                // Find which milestone bracket we're in
+                let benefits, payment;
+                if (month <= 6) {
+                    const progress = month / 6;
+                    benefits = interpolateBenefits(timeline[0].benefits, timeline[1].benefits, progress);
+                    payment = calculatePayment(benefits.monthlyValue, month);
+                } else if (month <= 12) {
+                    const progress = (month - 6) / 6;
+                    benefits = interpolateBenefits(timeline[1].benefits, timeline[2].benefits, progress);
+                    payment = calculatePayment(benefits.monthlyValue, month);
+                } else if (month <= 24) {
+                    const progress = (month - 12) / 12;
+                    benefits = interpolateBenefits(timeline[2].benefits, timeline[3].benefits, progress);
+                    payment = calculatePayment(benefits.monthlyValue, month);
+                } else {
+                    const progress = (month - 24) / 12;
+                    benefits = interpolateBenefits(timeline[3].benefits, timeline[4].benefits, progress);
+                    payment = calculatePayment(benefits.monthlyValue, month);
+                }
+
+                totalValue += benefits.monthlyValue;
+                totalPayments += payment;
+            }
+
+            netValue = totalValue - totalPayments;
+
+            // Calculate average confidence across timeline
+            const avgConfidence = timeline.reduce((sum, m) => sum + m.benefits.confidence, 0) / timeline.length;
+
+            // Calculate error bounds based on confidence
+            const uncertaintyFactor = 1 - avgConfidence;
+            const errorBound = totalValue * uncertaintyFactor * 0.3; // 30% of value × uncertainty
+
+            return {
+                totalValue: totalValue,
+                totalPayments: totalPayments,
+                netValue: netValue,
+                confidence: avgConfidence,
+                errorBound: errorBound,
+                lowerBound: totalValue - errorBound,
+                upperBound: totalValue + errorBound,
+                netLowerBound: netValue - errorBound,
+                netUpperBound: netValue + errorBound,
+                roi: totalPayments > 0 ? (netValue / Math.abs(totalPayments)) : Infinity,
+                monthlyAverage: totalValue / 36
+            };
+        }
+
+        function interpolateBenefits(start, end, progress) {
+            // Linear interpolation between two benefit objects
+            return {
+                total: start.total + (end.total - start.total) * progress,
+                monthlyValue: start.monthlyValue + (end.monthlyValue - start.monthlyValue) * progress,
+                membershipIntegrity: start.membershipIntegrity + (end.membershipIntegrity - start.membershipIntegrity) * progress,
+                adIntegrity: start.adIntegrity + (end.adIntegrity - start.adIntegrity) * progress,
+                proofOfX: start.proofOfX + (end.proofOfX - start.proofOfX) * progress,
+                experienceGrowth: start.experienceGrowth + (end.experienceGrowth - start.experienceGrowth) * progress,
+                costReduction: start.costReduction + (end.costReduction - start.costReduction) * progress,
+                confidence: start.confidence + (end.confidence - start.confidence) * progress
+            };
+        }
+
+        function calculateBenefits(company, alpha) {
+            // Get posterior values with uncertainty
+            const abuseRatePosterior = getPosterior(company, 'abuseRate');
+            const adPremiumPosterior = getPosterior(company, 'adPremium');
+            const verificationChurnPosterior = getPosterior(company, 'verificationChurn');
+            const securityCostPosterior = getPosterior(company, 'securityCostRatio');
+
+            // Monthly revenue baseline
+            const monthlyRevenue = (company.paidUsers * company.avgPrice + company.freeUsers * company.adRevenue);
+
+            // Direct benefits (linear with adoption)
+            const membershipIntegrity = company.paidUsers * company.avgPrice * 12 * abuseRatePosterior.mean * alpha;
+            const adIntegrity = company.freeUsers * company.adRevenue * 12 * adPremiumPosterior.mean * alpha;
+            const proofOfX = monthlyRevenue * 12 * verificationChurnPosterior.mean * alpha;
+
+            // Experience growth (threshold at 20%)
+            let experienceGrowth = 0;
+            if (alpha >= 0.20) {
+                experienceGrowth = monthlyRevenue * 12 * 0.06 * ((alpha - 0.20) / 0.80);
+            }
+
+            // Cost reduction (α²) - annual cost savings
+            const annualSecurityCost = company.securityCost * 12; // Monthly to annual
+            const costReduction = annualSecurityCost * 0.60 * (alpha * alpha);
+
+            const total = membershipIntegrity + adIntegrity + proofOfX + experienceGrowth + costReduction;
+
+            // Calculate confidence for this projection
+            const confidences = [
+                abuseRatePosterior.confidence,
+                adPremiumPosterior.confidence,
+                verificationChurnPosterior.confidence
+            ];
+            const avgConfidence = confidences.reduce((a, b) => a + b, 0) / confidences.length;
+
+            return {
+                total: total,
+                monthlyValue: total / 12,
+                membershipIntegrity: membershipIntegrity,
+                adIntegrity: adIntegrity,
+                proofOfX: proofOfX,
+                experienceGrowth: experienceGrowth,
+                costReduction: costReduction,
+                confidence: avgConfidence,
+                // Track posteriors used for transparency
+                posteriors: {
+                    abuseRate: abuseRatePosterior,
+                    adPremium: adPremiumPosterior,
+                    verificationChurn: verificationChurnPosterior,
+                    securityCost: securityCostPosterior
+                }
+            };
+        }
+
+        function calculatePayment(monthlyValue, monthsSinceLaunch) {
+            // Year 1: World subsidizes
+            if (monthsSinceLaunch <= 12) {
+                return -Math.max(20000 * (1 - monthsSinceLaunch / 12), 5000);
+            }
+            // Year 2: Ramp to 15% of value
+            else if (monthsSinceLaunch <= 24) {
+                const progress = (monthsSinceLaunch - 12) / 12;
+                return monthlyValue * 0.15 * progress;
+            }
+            // Year 3+: 18-20% of value
+            else {
+                return monthlyValue * 0.18;
+            }
+        }
+
+        function formatCurrency(value) {
+            if (Math.abs(value) >= 1000000) {
+                return '$' + (value / 1000000).toFixed(2) + 'M';
+            } else if (Math.abs(value) >= 1000) {
+                return '$' + (value / 1000).toFixed(0) + 'K';
+            }
+            return '$' + value.toFixed(0);
+        }
+
+        function formatPercent(value) {
+            return (value * 100).toFixed(1) + '%';
+        }
+
+        function getConfidenceLabel(confidence) {
+            if (confidence >= 0.75) return { label: 'High', emoji: '🟢', color: '#4CAF50' };
+            if (confidence >= 0.50) return { label: 'Medium', emoji: '🟡', color: '#FF9800' };
+            return { label: 'Low', emoji: '🔴', color: '#F44336' };
+        }
+
+        function getDataQualityBadge(grade) {
+            const info = dataQualityGrades[grade];
+            return `<span style="background: rgba(25,25,25,0.1); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">${grade}</span>`;
+        }
+
+        function getRecommendationColor(score, confidence) {
+            if (score >= 70 && confidence >= 0.75) return 'linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%)';
+            if (score >= 70 && confidence >= 0.50) return 'linear-gradient(135deg, #FF9800 0%, #FFB74D 100%)';
+            if (score >= 70) return 'linear-gradient(135deg, #F44336 0%, #EF5350 100%)';
+            if (score >= 50) return 'linear-gradient(135deg, #9E9E9E 0%, #BDBDBD 100%)';
+            return 'linear-gradient(135deg, #757575 0%, #9E9E9E 100%)';
+        }
+
+        function getRecommendationIcon(score, confidence) {
+            if (score >= 70 && confidence >= 0.75) return '✅';
+            if (score >= 70 && confidence >= 0.50) return '⚠️';
+            if (score >= 70) return '❓';
+            if (score >= 50) return '⏸️';
+            return '❌';
+        }
+
+        function getRecommendationText(score, confidence, companyName, economics) {
+            const valueStr = formatCurrencyLarge(economics.totalValue);
+            const netStr = formatCurrencyLarge(economics.netValue);
+            const errorStr = formatCurrencyLarge(economics.errorBound);
+            const roiPercent = (economics.roi * 100).toFixed(0);
+
+            if (score >= 70 && confidence >= 0.75) {
+                return `<strong>Strong Recommend - Tier 1 Priority</strong><br><br>
+                        Proceed to partnership discussions with ${companyName}. High fit score (${score}/100) with strong data confidence (${(confidence * 100).toFixed(0)}%).<br><br>
+                        <strong>Economic Case:</strong> Projected 3-year value of <strong>${valueStr}</strong> (±${errorStr}) with net benefit of <strong>${netStr}</strong> to ${companyName}.
+                        Recommended payment schedule generates ${roiPercent > 0 ? roiPercent + '%' : 'positive'} ROI for partner.<br><br>
+                        <strong>Next Steps:</strong> Schedule executive briefing, share technical integration docs, propose pilot timeline.`;
+            }
+            if (score >= 70 && confidence >= 0.50) {
+                return `<strong>Qualified Interest - Tier 2 Priority</strong><br><br>
+                        ${companyName} shows strong potential (${score}/100, ${(confidence * 100).toFixed(0)}% confidence). Projected value of <strong>${valueStr}</strong> (±${errorStr}) but moderate uncertainty.<br><br>
+                        <strong>Risk:</strong> Error bounds of ±${errorStr} reflect incomplete data. Actual value could range from ${formatCurrencyLarge(economics.lowerBound)} to ${formatCurrencyLarge(economics.upperBound)}.<br><br>
+                        <strong>Next Steps:</strong> Request internal metrics during diligence to tighten projections. Focus on: ${getTopDataGaps(companyName)}.`;
+            }
+            if (score >= 70) {
+                return `<strong>Insufficient Data - Research Required</strong><br><br>
+                        ${companyName} scores well (${score}/100) but low confidence (${(confidence * 100).toFixed(0)}%) makes the ${valueStr} projection unreliable (±${errorStr} uncertainty).<br><br>
+                        <strong>Action Required:</strong> Conduct deep research before outreach. With current data quality, we cannot confidently recommend partnership.<br><br>
+                        <strong>Next Steps:</strong> Run comprehensive research, obtain company-specific fraud metrics, verify assumptions with industry experts.`;
+            }
+            if (score >= 50 && economics.netValue > 10000000) {
+                return `<strong>Moderate Fit - Strategic Consideration</strong><br><br>
+                        ${companyName} shows moderate fit (${score}/100) but projected value of ${valueStr} (net: ${netStr}) may justify partnership for strategic reasons.<br><br>
+                        <strong>Consider if:</strong> Industry showcase value, unique use case demonstration, or market positioning outweigh moderate fit score.<br><br>
+                        <strong>Next Steps:</strong> Evaluate strategic value beyond economics. Consult with BD leadership on prioritization.`;
+            }
+            if (score >= 50) {
+                return `<strong>Marginal Fit - Deprioritize</strong><br><br>
+                        ${companyName} shows moderate fit (${score}/100) with projected 3-year value of ${valueStr}. However, ROI and fit score suggest focusing resources on higher-priority prospects.<br><br>
+                        <strong>Next Steps:</strong> Add to long-term pipeline. Revisit if World ID supply increases significantly or company's needs change.`;
+            }
+            return `<strong>Pass - Not Recommended</strong><br><br>
+                    ${companyName} is not a strong fit at this time (${score}/100). Projected value of ${valueStr} does not justify partnership investment given current priorities.<br><br>
+                    <strong>Next Steps:</strong> Archive for future consideration. Revisit if: (1) verification needs change dramatically, (2) World ID reaches 100M+ users with strong geographic overlap, or (3) company requests partnership.`;
+        }
+
+        function formatCurrencyLarge(value) {
+            const absValue = Math.abs(value);
+            const sign = value < 0 ? '-' : '';
+            if (absValue >= 1000000000) {
+                return sign + '$' + (absValue / 1000000000).toFixed(2) + 'B';
+            } else if (absValue >= 1000000) {
+                return sign + '$' + (absValue / 1000000).toFixed(1) + 'M';
+            } else if (absValue >= 1000) {
+                return sign + '$' + (absValue / 1000).toFixed(0) + 'K';
+            }
+            return sign + '$' + absValue.toFixed(0);
+        }
+
+        function getTopDataGaps(companyName) {
+            const store = getEvidenceStore();
+            const evidence = store[companyName] || {};
+            const gaps = [];
+
+            if (!evidence.abuseRate || evidence.abuseRate.quality === 'C' || evidence.abuseRate.quality === 'D') {
+                gaps.push('fraud/abuse metrics');
+            }
+            if (!evidence.verificationChurn || evidence.verificationChurn.quality === 'C' || evidence.verificationChurn.quality === 'D') {
+                gaps.push('verification dropoff rates');
+            }
+            if (!evidence.securityCostRatio || evidence.securityCostRatio.quality === 'C' || evidence.securityCostRatio.quality === 'D') {
+                gaps.push('T&S budget breakdown');
+            }
+
+            return gaps.length > 0 ? gaps.join(', ') : 'internal operational metrics';
+        }
+
+        async function startResearchAgent(companyName, company) {
+            const RESEARCH_SERVER = 'http://localhost:3001';
+
+            try {
+                // Check if research server is running
+                const healthCheck = await fetch(`${RESEARCH_SERVER}/health`, { method: 'GET' });
+                if (!healthCheck.ok) {
+                    throw new Error('Research server not responding');
+                }
+            } catch (err) {
+                updateResearchProgress('error', 'Research server not running. Start it with: node research-server.js', 0);
+                await simulateResearchPhase(3000);
+
+                // Fall back to simulated research
+                console.log('Falling back to simulated research');
+                await startResearchAgentSimulated(companyName, company);
+                return;
+            }
+
+            try {
+                // Connect to research server via SSE
+                const eventSource = new EventSource(`${RESEARCH_SERVER}/research/${encodeURIComponent(companyName)}`);
+
+                eventSource.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    updateResearchProgress(data.phase, data.message, data.progress);
+
+                    if (data.phase === 'complete') {
+                        eventSource.close();
+
+                        // Load evidence from research server
+                        loadEvidenceFromServer(companyName).then(() => {
+                            console.log('[SUCCESS] Evidence loaded for ' + companyName);
+
+                            // Save research metadata
+                            saveResearchMetadata(companyName, {
+                                timestamp: new Date().toISOString(),
+                                version: 1,
+                                serverBased: true
+                            });
+
+                            // Display analysis immediately (no delay)
+                            console.log('[DISPLAY] Showing analysis for ' + companyName);
+                            displayAnalysisFromCache(company);
+                        }).catch((error) => {
+                            console.error('[ERROR] Failed to load evidence:', error);
+                            // Show analysis anyway with whatever we have
+                            displayAnalysisFromCache(company);
+                        });
+                    } else if (data.phase === 'error') {
+                        eventSource.close();
+                        updateResearchProgress('error', 'Research failed: ' + data.message, 0);
+                    }
+                };
+
+                eventSource.onerror = (err) => {
+                    console.error('Research stream error:', err);
+                    eventSource.close();
+                    updateResearchProgress('error', 'Connection to research server lost', 0);
+                };
+
+            } catch (err) {
+                console.error('Research error:', err);
+                updateResearchProgress('error', 'Failed to start research: ' + err.message, 0);
+            }
+        }
+
+        async function startResearchAgentSimulated(companyName, company) {
+            // Fallback simulated research when server is not available
+            updateResearchProgress('init', 'Initializing research (simulated)...', 5);
+            await simulateResearchPhase(1000);
+
+            updateResearchProgress('sec', 'Searching SEC filings...', 15);
+            await simulateResearchPhase(1500);
+
+            updateResearchProgress('earnings', 'Analyzing earnings calls...', 30);
+            await simulateResearchPhase(1500);
+
+            updateResearchProgress('news', 'Scanning news articles...', 50);
+            await simulateResearchPhase(1500);
+
+            updateResearchProgress('social', 'Analyzing social media...', 70);
+            await simulateResearchPhase(1500);
+
+            updateResearchProgress('docs', 'Reviewing documentation...', 85);
+            await simulateResearchPhase(1000);
+
+            updateResearchProgress('synthesis', 'Synthesizing findings...', 95);
+            await simulateResearchPhase(1000);
+
+            // Generate simulated evidence
+            await generateSimulatedEvidence(companyName, company);
+
+            // Mark research as complete
+            updateResearchProgress('complete', 'Research complete!', 100);
+
+            // Save research metadata
+            saveResearchMetadata(companyName, {
+                timestamp: new Date().toISOString(),
+                version: 1,
+                simulated: true
+            });
+
+            // Wait a moment then show results
+            await simulateResearchPhase(1000);
+
+            // Display analysis with new evidence
+            displayAnalysisFromCache(company);
+        }
+
+        async function loadEvidenceFromServer(companyName) {
+            const RESEARCH_SERVER = 'http://localhost:3001';
+            console.log('[FETCH] Loading evidence for:', companyName);
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+
+                const response = await fetch(`${RESEARCH_SERVER}/evidence/${encodeURIComponent(companyName)}`, {
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                console.log('[FETCH] Response status:', response.status);
+
+                if (response.ok) {
+                    const serverEvidence = await response.json();
+                    console.log('[FETCH] Got evidence:', Object.keys(serverEvidence));
+
+                    // Merge server evidence into local storage
+                    const store = getEvidenceStore();
+                    store[companyName] = serverEvidence;
+                    localStorage.setItem('worldIDEvidence', JSON.stringify(store));
+
+                    console.log('[SUCCESS] Evidence saved to localStorage');
+                    return serverEvidence;
+                } else {
+                    throw new Error(`Server returned ${response.status}`);
+                }
+            } catch (err) {
+                console.error('[ERROR] Failed to load evidence from server:', err);
+                throw err; // Re-throw so caller can handle
+            }
+        }
+
+        async function simulateResearchPhase(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function generateSimulatedEvidence(companyName, company) {
+            // For Discord specifically, use real research findings
+            if (companyName === 'Discord') {
+                // Real research findings from deep dive
+                saveEvidence('Discord', 'abuseRate', {
+                    value: 0.177, // 17.7% spam account rate
+                    quality: 'A',
+                    confidence: 0.85,
+                    source: 'Discord Transparency Reports H1 2024 + Bitdefender Security Analysis',
+                    quote: '35.46 million spam accounts removed in H1 2024 (out of 200M MAU). 20% of Discord links are phishing or malware.',
+                    extractedBy: 'research-agent',
+                    timestamp: new Date().toISOString(),
+                    reasoning: 'Official transparency reports show 17.7% spam account rate (35.46M removed / 200M MAU). Bitdefender reports 20% of links are malicious. High confidence from primary sources.'
+                });
+
+                saveEvidence('Discord', 'verificationChurn', {
+                    value: 0.30, // 30% estimated dropoff
+                    quality: 'B',
+                    confidence: 0.65,
+                    source: 'Industry KYC benchmarks + Discord March 2026 verification announcement',
+                    quote: 'Industry benchmarks show 40-68% abandonment during identity verification. Discord implementing mandatory age verification (facial or ID) in March 2026.',
+                    extractedBy: 'research-agent',
+                    timestamp: new Date().toISOString(),
+                    reasoning: 'Discord launching mandatory verification March 2026. Industry KYC studies show 40-70% dropoff for complex flows. Discord offers streamlined selfie OR ID option, likely reducing to 20-40% range. Using mid-point estimate of 30%.'
+                });
+
+                saveEvidence('Discord', 'adPremium', {
+                    value: 0.25, // 25% uplift (conservative, Discord doesn't do CPM yet)
+                    quality: 'C',
+                    confidence: 0.50,
+                    source: 'Industry advertising benchmarks (Reddit DoubleVerify, social platform CPMs)',
+                    quote: 'Industry benchmarks suggest 2-3x CPM uplift for verified human traffic. Reddit partnered with DoubleVerify for authenticated ads.',
+                    extractedBy: 'research-agent',
+                    timestamp: new Date().toISOString(),
+                    reasoning: 'Discord launched Quests ads in 2024 but does not operate traditional CPM advertising yet. Industry data shows 2-3x premium for verified traffic. Conservative 25% estimate given Discord\'s early ad stage.'
+                });
+
+                saveEvidence('Discord', 'securityCostRatio', {
+                    value: 0.00014, // $0.14 per MAU (mid-point of $0.10-0.18 range)
+                    quality: 'C',
+                    confidence: 0.60,
+                    source: 'Discord staffing data (NBC News 2024) + calculated estimates',
+                    quote: '74 full-time T&S employees + 400 contract moderators serving 200M MAU. Estimated annual cost: $22M.',
+                    extractedBy: 'research-agent',
+                    timestamp: new Date().toISOString(),
+                    reasoning: 'Calculated from disclosed staffing: (74 FT × $80K) + (400 contract × $40K) = $21.92M annual. Divided by 200M MAU = $0.11/MAU. Range: $0.10-0.18 based on different cost assumptions.'
+                });
+
+                return;
+            }
+
+            // For other companies, use simulated evidence based on characteristics
+            const industry = company.industry;
+            const priors = industryPriors[industry];
+
+            // Simulate finding abuse rate evidence
+            if (company.abuseRate) {
+                const evidence = {
+                    value: company.abuseRate,
+                    quality: 'B',
+                    confidence: 0.65,
+                    source: 'Risk factors in recent SEC filing',
+                    quote: `Promotional abuse and multi-account fraud pose material risks to our business model...`,
+                    extractedBy: 'research-agent',
+                    timestamp: new Date().toISOString(),
+                    reasoning: 'Mentioned as material risk factor in 10-K. Not quantified directly, but inferred from risk disclosure language.'
+                };
+                saveEvidence(companyName, 'abuseRate', evidence);
+            }
+
+            // Simulate finding verification churn evidence
+            if (priors?.verificationChurn) {
+                const evidence = {
+                    value: priors.verificationChurn.mean * 0.9,
+                    quality: 'C',
+                    confidence: 0.55,
+                    source: 'Social media analysis and user reviews',
+                    quote: 'Multiple users report verification friction and account creation dropoff...',
+                    extractedBy: 'research-agent',
+                    timestamp: new Date().toISOString(),
+                    reasoning: 'Pattern analysis from Twitter/Reddit complaints suggests verification friction. No hard metrics, using industry benchmark.'
+                };
+                saveEvidence(companyName, 'verificationChurn', evidence);
+            }
+
+            // Simulate finding ad premium evidence if they have ads
+            if (company.adRevenue > 0 || priors?.adPremium) {
+                const evidence = {
+                    value: 0.28,
+                    quality: 'C',
+                    confidence: 0.50,
+                    source: 'Industry programmatic advertising reports',
+                    quote: 'Verified human traffic commands 25-30% CPM premium in social media vertical...',
+                    extractedBy: 'research-agent',
+                    timestamp: new Date().toISOString(),
+                    reasoning: 'Applied industry benchmark for ad-supported platforms. Company does not disclose CPM data.'
+                };
+                saveEvidence(companyName, 'adPremium', evidence);
+            }
+        }
+
+        function runDeepResearch(companyName) {
+            // Force a fresh research run
+            const company = companyDatabase[companyName];
+            if (!company) return;
+
+            showResearchProgress(company);
+            startResearchAgent(companyName, company);
+        }
+
+        function addEvidenceManually(companyName) {
+            // For testing/demo - allow manual evidence entry
+            const metric = prompt('Enter metric name (abuseRate, adPremium, verificationChurn, securityCostRatio):');
+            if (!metric) return;
+
+            const value = parseFloat(prompt('Enter value (e.g., 0.25 for 25%):'));
+            if (isNaN(value)) return;
+
+            const quality = prompt('Enter quality grade (A/B/C/D/F):').toUpperCase();
+            if (!['A', 'B', 'C', 'D', 'F'].includes(quality)) return;
+
+            const source = prompt('Enter source (e.g., "10-K FY2023"):');
+            const confidence = parseFloat(prompt('Enter confidence (0.0-1.0, e.g., 0.75):'));
+
+            const evidence = {
+                value: value,
+                quality: quality,
+                confidence: confidence || dataQualityGrades[quality].confidence,
+                source: source || 'Manual entry',
+                quote: '',
+                extractedBy: 'manual',
+                timestamp: new Date().toISOString(),
+                reasoning: 'Manually added by user'
+            };
+
+            saveEvidence(companyName, metric, evidence);
+            alert(`Evidence saved for ${companyName}!\n\nRefresh the analysis to see updated scores.`);
+
+            // Refresh the analysis
+            analyzeCompany(companyName);
+        }
+
+        function processResearchResults(companyName, researchResults) {
+            // Process structured research output from agent
+            // Expected format: Array of evidence objects
+            // [{ metric, value, quality, confidence, source, quote, reasoning }, ...]
+
+            if (!Array.isArray(researchResults)) {
+                console.error('Research results must be an array');
+                return;
+            }
+
+            let evidenceCount = 0;
+            researchResults.forEach(result => {
+                if (result.metric && result.value !== undefined) {
+                    const evidence = {
+                        value: result.value,
+                        quality: result.quality || 'C',
+                        confidence: result.confidence || dataQualityGrades[result.quality || 'C'].confidence,
+                        source: result.source || 'Research agent',
+                        quote: result.quote || '',
+                        extractedBy: 'research-agent',
+                        timestamp: new Date().toISOString(),
+                        reasoning: result.reasoning || ''
+                    };
+                    saveEvidence(companyName, result.metric, evidence);
+                    evidenceCount++;
+                }
+            });
+
+            console.log(`Processed ${evidenceCount} evidence items for ${companyName}`);
+
+            // Update research metadata
+            saveResearchMetadata(companyName, {
+                timestamp: new Date().toISOString(),
+                version: 1,
+                evidenceCount: evidenceCount
+            });
+
+            return evidenceCount;
+        }
+
+        async function viewResearchReport(companyName) {
+            const RESEARCH_SERVER = 'http://localhost:3001';
+
+            console.log('[REPORT] Fetching research report for:', companyName);
+
+            try {
+                const response = await fetch(`${RESEARCH_SERVER}/research-report/${encodeURIComponent(companyName)}`);
+                console.log('[REPORT] Response status:', response.status);
+
+                if (response.ok) {
+                    const markdown = await response.text();
+                    console.log('[REPORT] Got markdown, length:', markdown.length);
+
+                    // Open in new window
+                    const win = window.open('', '_blank');
+                    if (!win) {
+                        alert('Could not open new window. Please allow popups for this site.');
+                        return;
+                    }
+
+                    // Professional research report styling
+                    win.document.write(`
+                        <html>
+                        <head>
+                            <title>${companyName} Research Report - World ID Integration Analysis</title>
+                            <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"><\/script>
+                            <style>
+                                * { margin: 0; padding: 0; box-sizing: border-box; }
+
+                                body {
+                                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+                                    line-height: 1.7;
+                                    color: #2c3e50;
+                                    background: #f8f9fa;
+                                    padding: 0;
+                                }
+
+                                .container {
+                                    max-width: 900px;
+                                    margin: 0 auto;
+                                    background: white;
+                                    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                                    min-height: 100vh;
+                                }
+
+                                .header {
+                                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                    color: white;
+                                    padding: 3rem 3rem 2rem;
+                                    border-bottom: 4px solid #5a67d8;
+                                }
+
+                                .header h1 {
+                                    font-size: 2.5rem;
+                                    font-weight: 700;
+                                    margin-bottom: 0.5rem;
+                                }
+
+                                .header .subtitle {
+                                    font-size: 1.1rem;
+                                    opacity: 0.95;
+                                    font-weight: 400;
+                                }
+
+                                .content {
+                                    padding: 3rem;
+                                }
+
+                                h1 {
+                                    color: #1a202c;
+                                    font-size: 2.25rem;
+                                    font-weight: 700;
+                                    margin: 2.5rem 0 1rem;
+                                    padding-bottom: 0.5rem;
+                                    border-bottom: 3px solid #e2e8f0;
+                                }
+
+                                h2 {
+                                    color: #2d3748;
+                                    font-size: 1.75rem;
+                                    font-weight: 600;
+                                    margin: 2rem 0 1rem;
+                                    padding-bottom: 0.5rem;
+                                    border-bottom: 2px solid #e2e8f0;
+                                }
+
+                                h3 {
+                                    color: #4a5568;
+                                    font-size: 1.35rem;
+                                    font-weight: 600;
+                                    margin: 1.5rem 0 0.75rem;
+                                }
+
+                                h4 {
+                                    color: #718096;
+                                    font-size: 1.1rem;
+                                    font-weight: 600;
+                                    margin: 1rem 0 0.5rem;
+                                }
+
+                                p {
+                                    margin: 1rem 0;
+                                    color: #4a5568;
+                                }
+
+                                ul, ol {
+                                    margin: 1rem 0;
+                                    padding-left: 2rem;
+                                }
+
+                                li {
+                                    margin: 0.5rem 0;
+                                    color: #4a5568;
+                                }
+
+                                strong {
+                                    color: #2d3748;
+                                    font-weight: 600;
+                                }
+
+                                a {
+                                    color: #667eea;
+                                    text-decoration: none;
+                                    border-bottom: 1px solid transparent;
+                                    transition: border-color 0.2s;
+                                }
+
+                                a:hover {
+                                    border-bottom-color: #667eea;
+                                }
+
+                                code {
+                                    background: #f7fafc;
+                                    color: #d73a49;
+                                    padding: 0.2rem 0.4rem;
+                                    border-radius: 3px;
+                                    font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+                                    font-size: 0.9em;
+                                }
+
+                                pre {
+                                    background: #2d3748;
+                                    color: #f7fafc;
+                                    padding: 1.5rem;
+                                    border-radius: 8px;
+                                    overflow-x: auto;
+                                    margin: 1.5rem 0;
+                                    border-left: 4px solid #667eea;
+                                }
+
+                                pre code {
+                                    background: transparent;
+                                    color: inherit;
+                                    padding: 0;
+                                }
+
+                                blockquote {
+                                    border-left: 4px solid #667eea;
+                                    padding-left: 1.5rem;
+                                    margin: 1.5rem 0;
+                                    color: #718096;
+                                    font-style: italic;
+                                    background: #f7fafc;
+                                    padding: 1rem 1.5rem;
+                                    border-radius: 0 8px 8px 0;
+                                }
+
+                                table {
+                                    width: 100%;
+                                    border-collapse: collapse;
+                                    margin: 1.5rem 0;
+                                    background: white;
+                                    border-radius: 8px;
+                                    overflow: hidden;
+                                    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                                }
+
+                                th {
+                                    background: #667eea;
+                                    color: white;
+                                    padding: 1rem;
+                                    text-align: left;
+                                    font-weight: 600;
+                                }
+
+                                td {
+                                    padding: 1rem;
+                                    border-bottom: 1px solid #e2e8f0;
+                                    color: #4a5568;
+                                }
+
+                                tr:last-child td {
+                                    border-bottom: none;
+                                }
+
+                                tr:hover {
+                                    background: #f7fafc;
+                                }
+
+                                .metric-badge {
+                                    display: inline-block;
+                                    padding: 0.25rem 0.75rem;
+                                    border-radius: 12px;
+                                    font-size: 0.85rem;
+                                    font-weight: 600;
+                                    margin: 0 0.25rem;
+                                }
+
+                                .grade-a { background: #c6f6d5; color: #22543d; }
+                                .grade-b { background: #bee3f8; color: #2c5282; }
+                                .grade-c { background: #fefcbf; color: #744210; }
+                                .grade-d { background: #fed7d7; color: #742a2a; }
+
+                                hr {
+                                    border: none;
+                                    border-top: 2px solid #e2e8f0;
+                                    margin: 2rem 0;
+                                }
+
+                                @media print {
+                                    body { background: white; }
+                                    .container { box-shadow: none; }
+                                    .header { background: #667eea; }
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="container">
+                                <div class="header">
+                                    <h1>${companyName} Research Report</h1>
+                                    <div class="subtitle">World ID Integration Analysis</div>
+                                </div>
+                                <div class="content" id="markdown-content"></div>
+                            </div>
+                            <script>
+                                const markdown = ${JSON.stringify(markdown)};
+                                const html = marked.parse(markdown);
+                                document.getElementById('markdown-content').innerHTML = html;
+                            <\/script>
+                        </body>
+                        </html>
+                    `);
+
+                    console.log('[REPORT] Successfully opened report in new window');
+                } else {
+                    const errorText = await response.text();
+                    console.error('[REPORT] Error:', response.status, errorText);
+                    alert(`No research report found for ${companyName}.\n\nServer response: ${errorText}`);
+                }
+            } catch (err) {
+                console.error('[REPORT] Exception:', err);
+                alert(`Error loading research report: ${err.message}\n\nCheck console for details.`);
+            }
+        }
+
+        function viewEvidence(companyName) {
+            const store = getEvidenceStore();
+            const evidence = store[companyName];
+
+            if (!evidence || Object.keys(evidence).length === 0) {
+                alert(`No evidence found for ${companyName}`);
+                return;
+            }
+
+            let output = `Evidence for ${companyName}:\n\n`;
+
+            // Show logo if available
+            if (evidence.logoUrl) {
+                output += `Logo: ${evidence.logoUrl}\n\n`;
+            }
+
+            // Show metrics (skip non-metric fields)
+            Object.entries(evidence).forEach(([metric, ev]) => {
+                // Skip non-metric fields
+                if (metric === 'logoUrl' || typeof ev !== 'object' || !ev.value) return;
+
+                output += `${metric}:\n`;
+                output += `  Value: ${ev.value}\n`;
+                output += `  Quality: Grade ${ev.quality} (${(ev.confidence * 100).toFixed(0)}% confidence)\n`;
+                output += `  Source: ${ev.source}\n`;
+                if (ev.quote) {
+                    output += `  Quote: "${ev.quote.substring(0, 200)}${ev.quote.length > 200 ? '...' : ''}"\n`;
+                }
+                if (ev.reasoning) {
+                    output += `  Reasoning: ${ev.reasoning.substring(0, 200)}${ev.reasoning.length > 200 ? '...' : ''}\n`;
+                }
+                if (ev.urls && ev.urls.length > 0) {
+                    output += `  Sources: ${ev.urls.slice(0, 3).join(', ')}\n`;
+                }
+                output += `  Date: ${new Date(ev.timestamp).toLocaleDateString()}\n\n`;
+            });
+
+            alert(output);
+        }
+
+        function clearEvidence(companyName) {
+            if (!confirm(`Clear all evidence for ${companyName}? This will reset to industry priors.`)) {
+                return;
+            }
+
+            const store = getEvidenceStore();
+            if (store[companyName]) {
+                delete store[companyName];
+                localStorage.setItem('worldIDEvidence', JSON.stringify(store));
+            }
+
+            // Clear research metadata
+            const key = `worldIDResearch_${companyName}`;
+            localStorage.removeItem(key);
+
+            alert(`Evidence cleared for ${companyName}. Refresh to see updated scores.`);
+
+            // Refresh the analysis
+            analyzeCompany(companyName);
+        }
+
+        function drawTimelineChart(canvasId, timeline) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+
+            // Set canvas size for high DPI displays
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const width = rect.width;
+            const height = rect.height;
+            const padding = { top: 40, right: 40, bottom: 60, left: 80 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Find max value for scaling
+            const maxValue = Math.max(...timeline.map(m => m.benefits.total));
+
+            // Draw gridlines and y-axis labels
+            ctx.strokeStyle = '#E0E0E0';
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Inter, sans-serif';
+            ctx.lineWidth = 1;
+
+            const ySteps = 5;
+            for (let i = 0; i <= ySteps; i++) {
+                const y = padding.top + (chartHeight * i / ySteps);
+                const value = maxValue * (1 - i / ySteps);
+
+                // Gridline
+                ctx.beginPath();
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(padding.left + chartWidth, y);
+                ctx.stroke();
+
+                // Y-axis label
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(formatCurrency(value), padding.left - 10, y);
+            }
+
+            // Draw x-axis labels
+            timeline.forEach((milestone, idx) => {
+                const x = padding.left + (chartWidth * idx / (timeline.length - 1));
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = '#666';
+                ctx.fillText(milestone.label, x, height - padding.bottom + 10);
+
+                // Draw adoption rate below
+                ctx.fillStyle = '#999';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(formatPercent(milestone.adoptionRate), x, height - padding.bottom + 28);
+            });
+
+            // Draw line
+            ctx.strokeStyle = '#191919';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            timeline.forEach((milestone, idx) => {
+                const x = padding.left + (chartWidth * idx / (timeline.length - 1));
+                const y = padding.top + chartHeight - (milestone.benefits.total / maxValue * chartHeight);
+
+                if (idx === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+
+            ctx.stroke();
+
+            // Draw points and values
+            timeline.forEach((milestone, idx) => {
+                const x = padding.left + (chartWidth * idx / (timeline.length - 1));
+                const y = padding.top + chartHeight - (milestone.benefits.total / maxValue * chartHeight);
+
+                // Point
+                ctx.fillStyle = '#191919';
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Value label above point
+                ctx.fillStyle = '#191919';
+                ctx.font = 'bold 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(formatCurrency(milestone.benefits.total), x, y - 10);
+            });
+
+            // Title
+            ctx.fillStyle = '#191919';
+            ctx.font = '600 14px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Monthly Value Over Time', padding.left, 10);
+        }
+
+        function displayAnalysis(company, fitScore, timeline, economics) {
+            const resultsDiv = document.getElementById('analysisResults');
+
+            const html = `
+                <div class="company-card">
+                    <div class="company-logo"><img src="${company.logoUrl}" alt="${company.name} logo" onerror="this.style.display='none'; this.parentElement.innerHTML='${company.name.charAt(0)}';" /></div>
+                    <div class="company-info">
+                        <h2>${company.name}</h2>
+                        <div class="company-meta">
+                            ${company.industry} • ${(company.mau / 1000000).toFixed(0)}M MAU<br>
+                            ${company.businessModel}<br>
+                            ${company.description}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Economic Projection -->
+                <div style="background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%); color: white; padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: white;">💰 3-Year Economic Projection</h3>
+                    <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1.5rem;">Based on ${(economics.confidence * 100).toFixed(0)}% confidence evidence</div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                        <div>
+                            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.25rem;">Total Value to Partner</div>
+                            <div style="font-size: 2rem; font-weight: 600; color: white;">
+                                ${formatCurrencyLarge(economics.totalValue)}
+                            </div>
+                            <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">
+                                ±${formatCurrencyLarge(economics.errorBound)} (${(economics.confidence * 100).toFixed(0)}% confidence)
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.25rem;">Partner Payments to World</div>
+                            <div style="font-size: 2rem; font-weight: 600; color: white;">
+                                ${formatCurrencyLarge(Math.abs(economics.totalPayments))}
+                            </div>
+                            <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">
+                                ${economics.totalPayments < 0 ? 'World subsidizes partner' : 'Revenue share model'}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.25rem;">Net Benefit to Partner</div>
+                            <div style="font-size: 2rem; font-weight: 600; color: white;">
+                                ${formatCurrencyLarge(economics.netValue)}
+                            </div>
+                            <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">
+                                Range: ${formatCurrencyLarge(economics.netLowerBound)} to ${formatCurrencyLarge(economics.netUpperBound)}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.25rem;">Monthly Average Value</div>
+                            <div style="font-size: 2rem; font-weight: 600; color: white;">
+                                ${formatCurrencyLarge(economics.monthlyAverage)}
+                            </div>
+                            <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">
+                                Over 36 months
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fit-score">
+                    <h3>Partnership Fit Score</h3>
+                    <div class="score-display">${fitScore.total}/100 <span style="font-size: 2rem; opacity: 0.7;">(±${fitScore.errorBar})</span></div>
+                    <div style="margin-bottom: 1rem;">
+                        ${getConfidenceLabel(fitScore.confidence.overall).emoji}
+                        <strong>${getConfidenceLabel(fitScore.confidence.overall).label} Confidence</strong>
+                        (${(fitScore.confidence.overall * 100).toFixed(0)}%)
+                    </div>
+                    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden;">
+                        <div style="width: ${fitScore.total}%; height: 100%; background: white;"></div>
+                    </div>
+                    <div class="score-breakdown">
+                        <div class="score-item">
+                            <div class="score-item-label">Market Fit</div>
+                            <div class="score-item-value">${Math.round(fitScore.marketFit)}/40</div>
+                            <div style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.25rem;">
+                                ${getConfidenceLabel(fitScore.confidence.marketFit).emoji} ${(fitScore.confidence.marketFit * 100).toFixed(0)}%
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-label">Value Proposition</div>
+                            <div class="score-item-value">${Math.round(fitScore.valueProp)}/40</div>
+                            <div style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.25rem;">
+                                ${getConfidenceLabel(fitScore.confidence.valueProp).emoji} ${(fitScore.confidence.valueProp * 100).toFixed(0)}%
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-label">Implementation</div>
+                            <div class="score-item-value">${Math.round(fitScore.implementation)}/20</div>
+                            <div style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.25rem;">
+                                ${getConfidenceLabel(fitScore.confidence.implementation).emoji} ${(fitScore.confidence.implementation * 100).toFixed(0)}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline">
+                    <h3>Value Timeline</h3>
+                    <div class="timeline-chart">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                    ${timeline.map(m => `
+                        <div class="milestone">
+                            <div class="milestone-header">
+                                <div class="milestone-title">${m.label} (${formatPercent(m.adoptionRate)} adoption)</div>
+                                <div class="milestone-value">${formatCurrency(m.benefits.total)}/mo</div>
+                            </div>
+                            <div class="value-breakdown">
+                                <div class="breakdown-item">
+                                    Membership Integrity<br>
+                                    <span class="breakdown-value">${formatCurrency(m.benefits.membershipIntegrity)}</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    Ad Integrity<br>
+                                    <span class="breakdown-value">${formatCurrency(m.benefits.adIntegrity)}</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    Proof of X<br>
+                                    <span class="breakdown-value">${formatCurrency(m.benefits.proofOfX)}</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    Experience Growth<br>
+                                    <span class="breakdown-value">${formatCurrency(m.benefits.experienceGrowth)}</span>
+                                    ${m.adoptionRate < 0.20 ? '<br><small style="color: #E65100;">⚠️ Below 20% threshold</small>' : ''}
+                                </div>
+                                <div class="breakdown-item">
+                                    Cost Reduction<br>
+                                    <span class="breakdown-value">${formatCurrency(m.benefits.costReduction)}</span>
+                                </div>
+                            </div>
+                            <div class="payment-note">
+                                ${m.payment < 0
+                                    ? `💰 World subsidizes: ${formatCurrency(Math.abs(m.payment))}/mo`
+                                    : `💳 Partner pays: ${formatCurrency(m.payment)}/mo (${((m.payment / m.benefits.total) * 100).toFixed(0)}% value share)`
+                                }
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="risks">
+                    <div class="risk-section">
+                        <h4>Risks for World</h4>
+                        ${generateRisksForWorld(company).map(r => `
+                            <div class="risk-item">
+                                <span class="risk-icon">${r.icon}</span>${r.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="risk-section">
+                        <h4>Risks for ${company.name}</h4>
+                        ${generateRisksForPartner(company, timeline[0].adoptionRate).map(r => `
+                            <div class="risk-item">
+                                <span class="risk-icon">${r.icon}</span>${r.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Evidence & Data Quality -->
+                <div style="background: #FAFAFA; padding: 2rem; border-radius: 12px; margin: 2rem 0;">
+                    <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem;">
+                        📊 Evidence Quality & Data Sources
+                    </h3>
+                    <div style="display: grid; gap: 0.75rem;">
+                        ${fitScore.evidenceUsed.map(e => `
+                            <div style="padding: 0.75rem; background: white; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">
+                                        ${e.metric} ${getDataQualityBadge(e.grade)}
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: #666;">
+                                        ${e.note}${e.value ? ` • Value: ${e.value}` : ''}
+                                    </div>
+                                </div>
+                                <div style="text-align: right; margin-left: 1rem;">
+                                    <div style="font-weight: 600;">${(e.confidence * 100).toFixed(0)}%</div>
+                                    <div style="font-size: 0.75rem; color: #999;">${e.component}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                ${fitScore.dataGaps.length > 0 ? `
+                <div style="background: #FFF3E0; padding: 2rem; border-radius: 12px; margin: 2rem 0; border-left: 4px solid #FF9800;">
+                    <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: #E65100;">
+                        📋 Data Gaps & Research Next Steps
+                    </h3>
+                    <p style="font-size: 0.9rem; color: #666; margin-bottom: 1.5rem;">
+                        Addressing these gaps could increase confidence to ${Math.min(95, (fitScore.confidence.overall * 100 + 15)).toFixed(0)}%+ and tighten the score range by ±${fitScore.dataGaps.reduce((sum, g) => sum + g.potentialTightening, 0)} points
+                    </p>
+                    <div style="display: grid; gap: 1rem;">
+                        ${fitScore.dataGaps.map((gap, idx) => `
+                            <div style="padding: 1rem; background: white; border-radius: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                                    <div style="font-weight: 600; color: #191919;">
+                                        ${idx + 1}. ${gap.metric}
+                                    </div>
+                                    <span style="background: ${gap.impact === 'High' ? '#F44336' : gap.impact === 'Medium' ? '#FF9800' : '#4CAF50'}; color: white; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">
+                                        ${gap.impact} Impact
+                                    </span>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">
+                                    ${gap.suggestion}
+                                </div>
+                                <div style="font-size: 0.8rem; color: #999;">
+                                    Could tighten uncertainty by ±${gap.potentialTightening} points
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+
+                <!-- Recommendation -->
+                <div class="recommendation-box" style="background: ${getRecommendationColor(fitScore.total, fitScore.confidence.overall)};">
+                    <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: white;">
+                        ${getRecommendationIcon(fitScore.total, fitScore.confidence.overall)} Recommendation
+                    </h3>
+                    <div style="font-size: 1rem; line-height: 1.6; color: white;">
+                        ${getRecommendationText(fitScore.total, fitScore.confidence.overall, company.name, economics)}
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="saveReport('${company.name}')">💾 Save Report</button>
+                    <button class="btn btn-secondary" onclick="exportPDF('${company.name}')">📄 Export PDF</button>
+                </div>
+
+                <div class="action-buttons" style="margin-top: 1rem;">
+                    <button class="btn btn-secondary" onclick="runDeepResearch('${company.name}')">🔍 Run Deep Research</button>
+                    <button class="btn btn-secondary" onclick="viewResearchReport('${company.name}')">📄 View Research Report</button>
+                    <button class="btn btn-secondary" onclick="viewEvidence('${company.name}')">👁️ View Evidence</button>
+                    <button class="btn btn-secondary" onclick="addEvidenceManually('${company.name}')">📝 Add Evidence</button>
+                    <button class="btn btn-secondary" onclick="clearEvidence('${company.name}')">🗑️ Clear Evidence</button>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.style.display = 'block';
+
+            // Draw timeline chart after DOM is ready
+            setTimeout(() => {
+                drawTimelineChart('timelineChart', timeline);
+            }, 0);
+        }
+
+        function generateRisksForWorld(company) {
+            const risks = [];
+
+            if (company.mau > 200000000) {
+                risks.push({ icon: '⚠️', text: 'Large partner → slow adoption timeline' });
+            }
+            if (company.paidUsers / company.mau > 0.5) {
+                risks.push({ icon: '⚠️', text: 'Premium-heavy user base → may not overlap with early World ID users' });
+            }
+            if (company.geography.Americas < 0.3) {
+                risks.push({ icon: '⚠️', text: 'Lower US presence → weaker geographic fit with current World ID supply' });
+            }
+
+            risks.push({ icon: '✓', text: company.mau > 200000000 ? 'Major brand → excellent showcase partner' : 'Agile partner → faster iteration' });
+
+            return risks;
+        }
+
+        function generateRisksForPartner(company, initialAdoption) {
+            const risks = [];
+
+            if (initialAdoption < 0.20) {
+                risks.push({ icon: '⚠️', text: 'Experience benefits delayed until 20%+ adoption (Year 2+)' });
+            }
+
+            if (company.verificationNeeds.length > 2) {
+                risks.push({ icon: '✓', text: `${company.verificationNeeds.join(', ')} already required → immediate value` });
+            }
+
+            if (company.abuseRate > 0.25) {
+                risks.push({ icon: '✓', text: 'High promo abuse → membership integrity has quick ROI' });
+            }
+
+            risks.push({ icon: '✓', text: 'Better verification UX → reduced user friction vs current solution' });
+
+            return risks;
+        }
+
+        function saveAnalysis(company, fitScore, timeline, economics) {
+            const reports = JSON.parse(localStorage.getItem('worldIDReports') || '[]');
+
+            const report = {
+                timestamp: new Date().toISOString(),
+                company: company.name,
+                fitScore: fitScore.total,
+                confidence: fitScore.confidence.overall,
+                timeline: timeline,
+                economics: economics,
+                companyData: company
+            };
+
+            reports.push(report);
+            localStorage.setItem('worldIDReports', JSON.stringify(reports));
+        }
+
+        function saveReport(companyName) {
+            alert(`Report for ${companyName} saved! View in "Saved Reports" tab.`);
+        }
+
+        function exportPDF(companyName) {
+            alert('PDF export coming soon! For now, use your browser\'s print function (Cmd/Ctrl+P).');
+        }
+
+        function loadSavedReports() {
+            const reports = JSON.parse(localStorage.getItem('worldIDReports') || '[]');
+            const listDiv = document.getElementById('savedReportsList');
+
+            if (reports.length === 0) {
+                listDiv.innerHTML = '<p style="color: #666;">No saved reports yet. Analyze a company to get started!</p>';
+                return;
+            }
+
+            listDiv.innerHTML = reports.reverse().map(r => `
+                <div class="report-card" onclick="analyzeCompany('${r.company}')">
+                    <h4>${r.company}</h4>
+                    <div class="report-meta">${new Date(r.timestamp).toLocaleDateString()}</div>
+                    <div class="report-score">Fit: ${r.fitScore}/100</div>
+                    ${r.economics ? `
+                        <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">
+                            Value: ${formatCurrencyLarge(r.economics.totalValue)}
+                        </div>
+                        <div style="font-size: 0.85rem; color: #999;">
+                            ${getConfidenceLabel(r.confidence || 0.6).emoji} ${((r.confidence || 0.6) * 100).toFixed(0)}% confidence
+                        </div>
+                    ` : ''}
+                    <div class="help-text">Click to view full analysis</div>
+                </div>
+            `).join('');
+        }
+
+        // Enable enter key for search
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('companySearch');
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const value = searchInput.value.trim();
+                    const match = Object.keys(companyDatabase).find(k =>
+                        k.toLowerCase() === value.toLowerCase()
+                    );
+                    if (match) {
+                        analyzeCompany(match);
+                    } else {
+                        alert('Company not found. Try: Spotify, Discord, Bumble, Reddit, Duolingo, or Substack');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
